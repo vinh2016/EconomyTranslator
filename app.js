@@ -51,6 +51,7 @@
     Speech.stop();
     mark(null);
     notice.textContent = "";
+    document.body.dataset.section = section.id;
     for (const a of menu.children) {
       if (a.hash === "#" + section.id) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -75,9 +76,19 @@
     scrollTo(0, 0);
   }
 
+  // Nút lên đầu trang chỉ hiện khi đã cuộn xuống.
+  const toTop = document.getElementById("to-top");
+  const updateToTop = () => { toTop.hidden = scrollY < 300; };
+  addEventListener("scroll", updateToTop, { passive: true });
+  toTop.onclick = () => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+  };
+
   for (const s of SECTIONS) {
     const a = document.createElement("a");
     a.href = "#" + s.id;
+    a.dataset.section = s.id;
     a.textContent = s.name;
     menu.append(a);
   }
